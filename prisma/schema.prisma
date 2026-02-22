@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  VIEWER
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(VIEWER)
+  active    Boolean  @default(true)
+  avatar    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Revenue {
+  id        String   @id @default(cuid())
+  amount    Float
+  date      DateTime
+  source    String   // e.g., "subscription", "one-time", "expansion"
+  plan      String?  // e.g., "starter", "pro", "enterprise"
+  createdAt DateTime @default(now())
+
+  @@index([date])
+  @@map("revenue")
+}
+
+model Metric {
+  id             String   @id @default(cuid())
+  activeUsers    Int
+  newUsers       Int
+  churnedUsers   Int
+  churnRate      Float
+  conversionRate Float
+  mrr            Float
+  arr            Float
+  trialUsers     Int
+  paidUsers      Int
+  date           DateTime @unique
+  createdAt      DateTime @default(now())
+
+  @@index([date])
+  @@map("metrics")
+}
